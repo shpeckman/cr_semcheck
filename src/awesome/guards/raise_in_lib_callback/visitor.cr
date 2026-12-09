@@ -39,7 +39,7 @@ class Awesome::Guards::RaiseInLibCallback::Visitor < Crystal::Visitor
       @issues << Awesome::Issue.new(
         @source.path,
         "RaiseInLibCallback",
-        Awesome::I18n.t("guards.RaiseInLibCallback.main", call: call),
+        "`raise` inside the callback passed to `#{call}`: an exception raised in Crystal code called from C unwinds through the library's C frames — undefined behaviour, in practice an abort. Signal the error via the callback's return value or catch it inside the callback",
         raise_node.location,
         @source.excerpt_at(raise_node.location.try(&.line_number) || 0)
       )

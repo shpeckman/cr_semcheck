@@ -36,7 +36,7 @@ Bad:
 
 ```crystal
 require "../src/tool"
-exit Tool::CLI.run(ARGV) # `tool | head` → unhandled IO::Error mid-output
+exit Tool::CLI.run(ARGV) # `tool | head` dies with IO::Error mid-output
 ```
 
 ## What fires
@@ -63,6 +63,11 @@ exit Tool::CLI.run(ARGV) # `tool | head` → unhandled IO::Error mid-output
   named `stdout` is the real STDOUT.
 - Projects without a `binaries:` key in shard.yml — a library has no
   CLI to check. The key is looked up in the working directory.
+
+## Level
+
+Psycho: the crash matters for shipped binaries; on scripts and
+libraries it is noise.
 
 ## Config
 

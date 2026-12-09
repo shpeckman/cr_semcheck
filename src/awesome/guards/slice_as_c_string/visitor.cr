@@ -50,8 +50,7 @@ class Awesome::Guards::SliceAsCString::Visitor < Crystal::Visitor
       @issues << Awesome::Issue.new(
         @source.path,
         "SliceAsCString",
-        Awesome::I18n.t("guards.SliceAsCString.main",
-          expr: arg, lib: lib_name, fun: call.name, param: param),
+        "`#{arg}` is passed to `#{lib_name}.#{call.name}`'s `#{param}` (a C string parameter) with no length argument in the call: if the receiver is a Slice, its bytes are not NUL-terminated and C reading them as a string overreads the buffer (undefined behaviour). Pass `x.size` alongside, copy via `String.new(x)`, or bind the fun as `(data : UInt8*, len : Int32)`",
         arg.location,
         @source.excerpt_at(arg.location.try(&.line_number) || 0)
       )

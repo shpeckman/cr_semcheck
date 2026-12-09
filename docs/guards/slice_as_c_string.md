@@ -52,11 +52,29 @@ place.
 Good:
 
 ```crystal
+lib LibCfg
+  fun read_n(data : UInt8*, len : Int32) : Int32
+end
+
 LibCfg.read_n(buf.to_unsafe, buf.size) # pointer and its length
 ```
 
 Bad:
 
 ```crystal
-LibCfg.read(buf.to_unsafe) # buf may be a Slice — no NUL, no length
+lib LibCfg
+  fun read(name : UInt8*) : Int32
+end
+
+LibCfg.read(buf.to_unsafe) # buf is a Slice — no NUL, no length
+```
+
+## Config
+
+```yaml
+guards:
+  SliceAsCString:
+    enabled: true
+    # argument names that count as "a length travels with it":
+    length_names: [size, bytesize, length, len, count, cap]
 ```

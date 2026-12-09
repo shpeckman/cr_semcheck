@@ -22,7 +22,7 @@ end
 Good:
 
 ```crystal
-module Registry         # a namespace, honestly
+module Registry           # a namespace, honestly
   def self.load(path)
   end
 end
@@ -31,7 +31,7 @@ end
 Bad:
 
 ```crystal
-class Registry
+class Registry            # never instantiated — a module in disguise
   def self.load(path)
   end
 

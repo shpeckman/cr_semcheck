@@ -50,8 +50,7 @@ class Awesome::Guards::LongParameterList < Awesome::Guard
       Awesome::Issue.new(
         source.path,
         "LongParameterList",
-        Awesome::I18n.t("guards.LongParameterList.main",
-          label: fact.label, count: fact.params, threshold: max_params),
+        (fact.params == 1 ? "#{fact.label} takes #{fact.params} parameter (threshold: #{max_params}) — bundle them into one concept or split the method" : "#{fact.label} takes #{fact.params} parameters (threshold: #{max_params}) — bundle them into one concept or split the method"),
         fact.location,
         source.excerpt_at(fact.location.try(&.line_number) || 0)
       )

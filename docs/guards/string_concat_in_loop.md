@@ -17,7 +17,7 @@ Good:
 ```crystal
 io = IO::Memory.new
 while line = reader.gets
-  io << line          # appends in place, no realloc
+  io << line << '\n' # appends in place, no realloc
 end
 text = io.to_s        # one String for the whole loop
 ```
@@ -27,7 +27,7 @@ Bad:
 ```crystal
 text = ""
 while line = reader.gets
-  text += line        # fresh String allocation every iteration
+  text += "#{line}\n" # fresh String allocation every iteration
 end
 ```
 

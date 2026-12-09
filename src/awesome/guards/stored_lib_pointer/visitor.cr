@@ -35,8 +35,7 @@ class Awesome::Guards::StoredLibPointer::Visitor < Crystal::Visitor
       @issues << Awesome::Issue.new(
         @source.path,
         "StoredLibPointer",
-        Awesome::I18n.t("guards.StoredLibPointer.main",
-          target: target, value: value, lib: obj),
+        "`#{target} = #{value}` stores a raw pointer from `#{obj}` in a field: whether C keeps ownership (the borrow can dangle when it frees/reallocs) or transfers it (it leaks when nothing frees it) is a contract the field doesn't express. Wrap it with an explicit `#close`/`#finalize`, or hide it behind a handle into a Crystal-side table",
         value.location,
         @source.excerpt_at(value.location.try(&.line_number) || 0)
       )

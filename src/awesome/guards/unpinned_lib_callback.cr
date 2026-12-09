@@ -110,7 +110,7 @@ class Awesome::Guards::UnpinnedLibCallback < Awesome::Guard
         @issues << Awesome::Issue.new(
           @source.path,
           "UnpinnedLibCallback",
-          Awesome::I18n.t("guards.UnpinnedLibCallback.main", call: call),
+          "closure passed inline to `#{call}`: if the library stores it, nothing on the Crystal side references the proc once the call returns, and the GC may free it — the next callback from C is a use-after-free. Assign the proc to a constant or class variable and pass that (or pin it with `GC.add_root`)",
           arg.location,
           @source.excerpt_at(arg.location.try(&.line_number) || 0)
         )
@@ -121,7 +121,7 @@ class Awesome::Guards::UnpinnedLibCallback < Awesome::Guard
           @issues << Awesome::Issue.new(
             @source.path,
             "UnpinnedLibCallback",
-            Awesome::I18n.t("guards.UnpinnedLibCallback.boxed", box: arg, call: call),
+            "`#{arg}` passed inline to `#{call}`: the box is GC-managed and unreferenced once the call returns — if the library stores the pointer, the box can be collected and the later `Box.unbox` from C is a use-after-free. Keep the box in a constant or class variable and pass that",
             arg.location,
             @source.excerpt_at(arg.location.try(&.line_number) || 0)
           )

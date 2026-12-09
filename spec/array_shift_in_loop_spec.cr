@@ -47,4 +47,16 @@ describe Awesome::Guards::ArrayShiftInLoop do
       end
     CODE
   end
+
+  it "does not flag a receiver built as a Deque" do
+    guard_issues(Awesome::Guards::ArrayShiftInLoop, <<-CODE).should be_empty
+      a = Deque{1, 2}
+      b = Deque.new([3])
+      @c = Deque(Int32).new
+      while x = a.shift?
+        b.unshift(x)
+        @c.shift?
+      end
+    CODE
+  end
 end

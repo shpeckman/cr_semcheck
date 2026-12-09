@@ -90,7 +90,7 @@ class Awesome::Guards::InterpIntoIo < Awesome::Guard
       @issues << Awesome::Issue.new(
         @source.path,
         "InterpIntoIo",
-        Awesome::I18n.t("guards.InterpIntoIo.main", call: node.name),
+        "Interpolation inside #{node.name} allocates the whole String first (String.interpolation); append the parts instead — io << \"a=\" << a",
         node.location,
         @source.excerpt_at(node.location.try(&.line_number) || 0)
       )

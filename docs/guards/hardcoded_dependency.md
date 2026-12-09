@@ -39,7 +39,8 @@ Good:
 
 ```crystal
 class Reporter
-  def initialize(@store : Store, @cache : Store) # both come from outside
+  def initialize(@store : Store,   # both Stores come from outside —
+                 @cache : Store)   # the seam stays open
   end
 
   def rebuild
@@ -52,11 +53,11 @@ Bad:
 
 ```crystal
 class Reporter
-  def initialize(@store : Store) # works with the abstraction…
+  def initialize(@store : Store)   # works with the abstraction…
   end
 
   def rebuild
-    cache = MemoryStore.new      # …then welds one choice in
+    cache = MemoryStore.new        # …then welds one choice in
     cache.warm
   end
 end

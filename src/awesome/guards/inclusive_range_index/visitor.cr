@@ -12,7 +12,7 @@ class Awesome::Guards::InclusiveRangeIndex::Visitor < Crystal::Visitor
       @issues << Awesome::Issue.new(
         @source.path,
         "InclusiveRangeIndex",
-        Awesome::I18n.t("guards.InclusiveRangeIndex.main", index: index.name, recv: recv),
+        "the loop's last `#{index.name}` is `#{recv}.size`, where `#{recv}[#{index.name}]` raises IndexError — use the exclusive range `0...#{recv}.size` or `#{recv}.size.times`",
         node.location,
         @source.excerpt_at(node.location.try(&.line_number) || 0)
       )

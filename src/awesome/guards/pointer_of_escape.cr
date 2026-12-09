@@ -90,8 +90,7 @@ class Awesome::Guards::PointerOfEscape < Awesome::Guard
         node.args.each do |arg|
           next unless arg.is_a?(Crystal::PointerOf)
           report(arg,
-            Awesome::I18n.t("guards.PointerOfEscape.main",
-              expr: arg, lib: obj, fun: node.name))
+            "`#{arg}` passed to `#{obj}.#{node.name}`: the address is stable but its owner is GC-managed and invisible to C — once the owner is collected, the library writes through a dangling pointer. Pass a value C copies, use a Box kept alive (see UnpinnedLibCallback), or malloc the memory and own it explicitly")
         end
       end
       true
@@ -103,7 +102,7 @@ class Awesome::Guards::PointerOfEscape < Awesome::Guard
                                       Crystal::Path) &&
          (value = node.value).is_a?(Crystal::PointerOf)
         report(value,
-          Awesome::I18n.t("guards.PointerOfEscape.assign", target: target, value: value))
+          "`#{target} = #{value}` pins the address but not its owner: the object holding the variable is GC-managed and the field keeps only the raw address — after a collection the pointer dangles. Keep the owner alive next to the field, or malloc the memory and own it explicitly")
       end
       true
     end

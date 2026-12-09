@@ -116,8 +116,7 @@ class Awesome::Guards::DoubleFree < Awesome::Guard
             @issues << Awesome::Issue.new(
               @source.path,
               "DoubleFree",
-              Awesome::I18n.t("guards.DoubleFree.main",
-                lib: call.obj, fun: call.name, var: name, line: prev_line),
+              "`#{call.obj}.#{call.name}(#{name})` frees `#{name}` again: it was already freed at line #{prev_line} and nothing reassigned `#{name}` in between — a double free corrupts the C heap",
               call.location,
               @source.excerpt_at(call.location.try(&.line_number) || 0)
             )

@@ -23,7 +23,7 @@ class Awesome::Source
       parser.filename = @path
       parser.parse
     rescue ex : Crystal::SyntaxException
-      STDERR << "awesome: " << Awesome::I18n.t("source.skipping", path: @path, message: ex.message) << '\n'
+      STDERR << "awesome: " << "skipping #{@path}: #{ex.message}" << '\n'
       nil
     end
   end

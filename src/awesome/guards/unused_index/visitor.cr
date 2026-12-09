@@ -14,7 +14,7 @@ class Awesome::Guards::UnusedIndex::Visitor < Crystal::Visitor
         @issues << Awesome::Issue.new(
           @source.path,
           "UnusedIndex",
-          Awesome::I18n.t("guards.UnusedIndex.main", index: index.name),
+          "Block index '#{index.name}' is never used; plain `each` does the same job and skips the index bookkeeping",
           node.location,
           @source.excerpt_at(node.location.try(&.line_number) || 0)
         )

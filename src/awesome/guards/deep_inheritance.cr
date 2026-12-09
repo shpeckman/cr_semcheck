@@ -61,8 +61,7 @@ class Awesome::Guards::DeepInheritance < Awesome::Guard
       issues << Awesome::Issue.new(
         entry.path,
         "DeepInheritance",
-        Awesome::I18n.t("guards.DeepInheritance.main",
-          name: entry.qualified_name, count: chain.size, chain: chain.join(" < ")),
+        (chain.size == 1 ? "#{entry.qualified_name} sits #{chain.size} level deep in #{chain.join(" < ")} — prefer composition (have a collaborator instead of being one)" : "#{entry.qualified_name} sits #{chain.size} levels deep in #{chain.join(" < ")} — prefer composition (have a collaborator instead of being one)"),
         entry.location,
         by_path[entry.path]?.try(&.excerpt_at(entry.line))
       )

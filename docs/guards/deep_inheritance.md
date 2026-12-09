@@ -20,8 +20,8 @@ class C < B; end  # B < A: which of A and B does C actually honour?
 Good:
 
 ```crystal
-class Parser
-  def initialize(@lexer : Lexer) # composition: have, don't be
+class Parser                    # 1 level: each class delegates
+  def initialize(@lexer : Lexer) # to collaborators it holds
   end
 end
 ```

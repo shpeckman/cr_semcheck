@@ -24,7 +24,7 @@ Good:
 
 ```crystal
 class Cart
-  getter items = [] of Item   # 2 methods, 1 ivar — one job
+  getter items = [] of Item   # 3 methods, 1 ivar — one job
 
   def add(item : Item)
     items << item
@@ -39,8 +39,8 @@ end
 Bad:
 
 ```crystal
-class Order          # 27 methods, 12 ivars — pricing, shipping,
-  # ...              # emails and auditing all live here
+class Order            # 27 methods, 12 ivars — pricing, shipping,
+  # ...                # emails and auditing all live here
 end
 ```
 

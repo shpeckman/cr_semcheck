@@ -16,7 +16,7 @@ hierarchy stops pretending.
 Good:
 
 ```crystal
-class Report
+class Report                 # no base — behaviour held directly
   def initialize(@source : DataSource) # composition over hierarchy
   end
 end
@@ -25,7 +25,7 @@ end
 Bad:
 
 ```crystal
-class ReportBase; end          # exists only to be inherited
+class ReportBase; end        # base exists only to be inherited
 
 class Report < ReportBase; end # the only subclass — merge them
 ```

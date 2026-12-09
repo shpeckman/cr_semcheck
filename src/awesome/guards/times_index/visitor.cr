@@ -15,7 +15,7 @@ class Awesome::Guards::TimesIndex::Visitor < Crystal::Visitor
       @issues << Awesome::Issue.new(
         @source.path,
         "TimesIndex",
-        Awesome::I18n.t("guards.TimesIndex.main", recv: recv, index: index.name),
+        "#{recv}.size.times { |#{index.name}| … } re-derives elements through a bounds-checked index; #{recv}.each { |x| } yields them directly",
         node.location,
         @source.excerpt_at(node.location.try(&.line_number) || 0)
       )

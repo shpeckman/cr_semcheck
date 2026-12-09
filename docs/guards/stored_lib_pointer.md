@@ -51,13 +51,19 @@ table, so the C side never holds a GC pointer at all.
 Good:
 
 ```crystal
+lib LibEngine
+  fun create : Void*
+  fun destroy(ctx : Void*) : Void
+end
+
 class Context
   def initialize
-    @ctx = LibEngine.create
+    @ctx = LibEngine.create # ownership is explicit below
   end
 
   def close
-    LibEngine.destroy(@ctx)
+    LibEngine.destroy(@ctx) # release where it was acquired
+    @ctx = Pointer(Void).null
   end
 end
 ```
@@ -65,9 +71,23 @@ end
 Bad:
 
 ```crystal
+lib LibEngine
+  fun create : Void*
+end
+
 class Context
   def initialize
     @ctx = LibEngine.create # borrow or own? nobody will ever know
   end
 end
+```
+
+## Config
+
+```yaml
+guards:
+  StoredLibPointer:
+    enabled: true
+    # allocator funs — MemoryLeak's concern, skipped here:
+    allocators: [malloc, calloc, realloc, xmalloc, strdup]
 ```

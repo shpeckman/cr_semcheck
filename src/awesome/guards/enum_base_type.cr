@@ -90,8 +90,7 @@ class Awesome::Guards::EnumBaseType < Awesome::Guard
       @issues << Awesome::Issue.new(
         @source.path,
         "EnumBaseType",
-        Awesome::I18n.t("guards.EnumBaseType.main",
-          name: node.name.to_s, max: max, type: type, bytes: bytes),
+        "enum #{node.name.to_s} only holds values up to #{max} but is stored as a 4-byte Int32; a #{bytes}-byte `enum #{node.name.to_s} : #{type}` holds them all",
         node.location,
         @source.excerpt_at(node.location.try(&.line_number) || 0)
       )

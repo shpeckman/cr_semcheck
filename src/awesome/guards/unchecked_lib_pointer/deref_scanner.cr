@@ -12,8 +12,7 @@ class Awesome::Guards::UncheckedLibPointer::DerefScanner < Crystal::Visitor
       @issues << Awesome::Issue.new(
         @source.path,
         "UncheckedLibPointer",
-        Awesome::I18n.t("guards.UncheckedLibPointer.stored",
-          var: obj, assign: assign, line: assign_line),
+        "`#{obj}.value` dereferences the pointer `#{obj}` got from `#{assign}` at line #{assign_line} without a null check in between: a C fun returning `T*` can return NULL — `if #{obj}` / `#{obj}.nil?` first",
         node.location,
         @source.excerpt_at(node.location.try(&.line_number) || 0)
       )

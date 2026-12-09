@@ -14,33 +14,41 @@ require "colorize"
 module Awesome::CLI
   COMMANDS = {"doc", "speed", "memory", "code", "allocations", "guards"}
 
+  BANNER = <<-TEXT
+    awesome — is your Crystal code awesome or awful?
+
+    Usage:
+
+      awesome [paths]            Check paths with all guards (default: current dir, awesome.yml aware)
+      awesome speed [paths]      Check paths with speed guards only
+      awesome memory [paths]     Check paths with memory guards only
+      awesome code [paths]       Check paths with code guards only
+      awesome allocations [paths] Line-by-line allocation report (red allocates, green is clean, gray is undefined)
+      awesome doc [GUARD]        Show documentation for one or all guards
+      awesome guards             List registered guards (total, by level and kind)
+
+    Options:
+    TEXT
+
   def self.run(args : Array(String) = ARGV) : Int32
     argv = args.dup
     first = argv.first?
     command = (first && COMMANDS.includes?(first)) ? argv.shift : "check"
 
-    # The help banner and option descriptions are localized, so the
-    # language must be known before the parser is built — pre-scan
-    # --lang (the parser validates it fully after parse).
-    Awesome::I18n.locale = Awesome::I18n.resolve(pre_scan_lang(argv))
-
     paths = [] of String
     config_path = nil
-    only = except = level = lang = scope = nil
+    only = except = level = scope = nil
     finished = false
     code = 0
 
-    # doc/guards print messages too — resolve the locale up front
-    # (check() refines it with awesome.yml's `lang:` later).
     parser = OptionParser.new do |p|
-      p.banner = Awesome::I18n.t("cli.banner")
+      p.banner = BANNER
 
-      p.on("--config PATH", Awesome::I18n.t("cli.opt.config")) { |v| config_path = v }
-      p.on("--level NAME", Awesome::I18n.t("cli.opt.level", levels: Awesome::Guard::LEVELS.join(", "), default: Awesome::Guard::DEFAULT_LEVEL)) { |v| level = v }
-      p.on("--only A,B", Awesome::I18n.t("cli.opt.only")) { |v| only = split_list(v) }
-      p.on("--except A,B", Awesome::I18n.t("cli.opt.except")) { |v| except = split_list(v) }
-      p.on("--lang LOCALE", Awesome::I18n.t("cli.opt.lang", languages: Awesome::I18n::LOCALES.join(", "), default: Awesome::I18n::DEFAULT_LOCALE)) { |v| lang = v }
-      p.on("--scope NAME", Awesome::I18n.t("cli.opt.scope", scopes: Awesome::Allocations::SCOPES.join(", "), default: Awesome::Allocations::SCOPES.last)) { |v| scope = v }
+      p.on("--config PATH", "Path to awesome.yml (default: ./awesome.yml or ./.awesome.yml)") { |v| config_path = v }
+      p.on("--level NAME", "Check up to this level: #{Awesome::Guard::LEVELS.join(", ")} (default: #{Awesome::Guard::DEFAULT_LEVEL})") { |v| level = v }
+      p.on("--only A,B", "Run only these guards") { |v| only = split_list(v) }
+      p.on("--except A,B", "Run all but these guards") { |v| except = split_list(v) }
+      p.on("--scope NAME", "allocations report: resolve calls within one file or the whole project: #{Awesome::Allocations::SCOPES.join(", ")} (default: #{Awesome::Allocations::SCOPES.last})") { |v| scope = v }
       p.on("-v", "--version", "Show version") do
         STDOUT << "awesome " << Awesome::VERSION << '\n'
         finished = true
@@ -49,22 +57,18 @@ module Awesome::CLI
         puts p
         finished = true
       end
-      p.invalid_option { |opt| code = usage_error(Awesome::I18n.t("cli.errors.unknown_option", option: opt), p); finished = true }
-      p.missing_option { |opt| code = usage_error(Awesome::I18n.t("cli.errors.missing_value", option: opt), p); finished = true }
+      p.invalid_option { |opt| code = usage_error("unknown option: #{opt}", p); finished = true }
+      p.missing_option { |opt| code = usage_error("missing value for #{opt}", p); finished = true }
     end
     parser.parse(argv)
     return code if finished
     if level && !Awesome::Guard::LEVELS.includes?(level)
-      return usage_error(Awesome::I18n.t("cli.errors.unknown_level", level: level, available: Awesome::Guard::LEVELS.join(", ")), parser)
-    end
-    if lang && !Awesome::I18n::LOCALES.includes?(lang)
-      return usage_error(Awesome::I18n.t("cli.errors.unknown_lang", lang: lang, available: Awesome::I18n::LOCALES.join(", ")), parser)
+      return usage_error("unknown level: #{level} (available: #{Awesome::Guard::LEVELS.join(", ")})", parser)
     end
     if scope && !Awesome::Allocations::SCOPES.includes?(scope)
-      return usage_error(Awesome::I18n.t("cli.errors.unknown_scope", scope: scope, available: Awesome::Allocations::SCOPES.join(", ")), parser)
+      return usage_error("unknown scope: #{scope} (available: #{Awesome::Allocations::SCOPES.join(", ")})", parser)
     end
 
-    Awesome::I18n.locale = Awesome::I18n.resolve(lang)
     paths = argv
 
     case command
@@ -80,24 +84,16 @@ module Awesome::CLI
     # CLI beats awesome.yml beats the built-in default.
     level = cli_level || config.level || Awesome::Guard::DEFAULT_LEVEL
     unless Awesome::Guard::LEVELS.includes?(level)
-      STDERR << "awesome: " << Awesome::I18n.t("cli.errors.unknown_level_config",
-        level: level, available: Awesome::Guard::LEVELS.join(", ")) << '\n'
+      STDERR << "awesome: " << "unknown level in awesome.yml: #{level} (available: #{Awesome::Guard::LEVELS.join(", ")})" << '\n'
       return 2
     end
-    # Same priority for the language; absent everywhere — take LANG's hint.
-    if config.lang && !Awesome::I18n::LOCALES.includes?(config.lang)
-      STDERR << "awesome: " << Awesome::I18n.t("cli.errors.unknown_lang_config",
-        lang: config.lang, available: Awesome::I18n::LOCALES.join(", ")) << '\n'
-      return 2
-    end
-    Awesome::I18n.locale = (config.lang || Awesome::I18n.locale)
     # Any command other than "check" is a kind filter (speed/memory/code).
     kind = command == "check" ? nil : command
     report = Runner.new(config, only, except, kind, level).run(paths)
     print_report(report)
     report.awesome? ? 0 : 1
   rescue ex : YAML::ParseException
-    STDERR << "awesome: " << Awesome::I18n.t("cli.errors.config_parse", message: ex.message) << '\n'
+    STDERR << "awesome: " << "config parse error: #{ex.message}" << '\n'
     2
   end
 
@@ -108,19 +104,13 @@ module Awesome::CLI
   def self.allocations_report(paths : Array(String), config_path : String?, scope : String?) : Int32
     scope = Awesome::Allocations::SCOPES.last unless scope
     config = Config.load(config_path)
-    if config.lang && !Awesome::I18n::LOCALES.includes?(config.lang)
-      STDERR << "awesome: " << Awesome::I18n.t("cli.errors.unknown_lang_config",
-        lang: config.lang, available: Awesome::I18n::LOCALES.join(", ")) << '\n'
-      return 2
-    end
-    Awesome::I18n.locale = (config.lang || Awesome::I18n.locale)
     files = Runner.collect_files(config, paths)
     reports = Awesome::Allocations.analyze(files.map { |f| Source.new(f) }, scope)
 
     # On a terminal the color says it; when piped (colors stripped) a
     # plain-text status mark keeps the report readable.
     tty = STDOUT.tty?
-    puts Awesome::I18n.t("allocations.legend")
+    puts "red — the line allocates (directly or through a call; the def line of an allocating method is red too), green — provably no allocations, gray — undefined: the call target is outside the scope, needs further investigation"
     puts
     red = gray = green = 0
     reports.each do |report|
@@ -130,8 +120,7 @@ module Awesome::CLI
       red += r
       gray += g
       green += n
-      puts Awesome::I18n.t("allocations.header",
-        path: report.path, red: r, gray: g, green: n).colorize.bold
+      puts "#{report.path} — #{r} red, #{g} gray, #{n} green".colorize.bold
       report.statuses.each_with_index do |status, i|
         text = sprintf("%4d │ %s", i + 1, report.lines[i]? || "")
         if tty
@@ -153,11 +142,10 @@ module Awesome::CLI
       end
       puts
     end
-    puts Awesome::I18n.t("allocations.summary",
-      files: reports.size, red: red, gray: gray, green: green)
+    STDOUT << reports.size << " files: " << red << " red, " << gray << " gray, " << green << " green lines\n"
     0
   rescue ex : YAML::ParseException
-    STDERR << "awesome: " << Awesome::I18n.t("cli.errors.config_parse", message: ex.message) << '\n'
+    STDERR << "awesome: " << "config parse error: #{ex.message}" << '\n'
     2
   end
 
@@ -166,17 +154,17 @@ module Awesome::CLI
     unless names.empty?
       guards = guards.select { |g| names.includes?(g.name) }
       if guards.empty?
-        STDERR << "awesome: " << Awesome::I18n.t("cli.errors.no_such_guard", names: names.join(", ")) << '\n'
-        STDERR << Awesome::I18n.t("cli.errors.available", guards: Awesome::Guard.all.map(&.name).join(", ")) << '\n'
+        STDERR << "awesome: " << "no such guard: #{names.join(", ")}" << '\n'
+        STDERR << "Available: #{Awesome::Guard.all.map(&.name).join(", ")}" << '\n'
         return 2
       end
     end
     guards.each do |g|
       puts "#{g.name} (#{g.kind}, #{g.level}, #{g.severity})".colorize.bold
       puts wrap(g.short_description, indent: "  ")
-      STDOUT << "  " << Awesome::I18n.t("doc.good_example") << '\n'
+      STDOUT << "  " << "Good example:" << '\n'
       puts indent(g.good_example, "    ")
-      STDOUT << "  " << Awesome::I18n.t("doc.bad_example") << '\n'
+      STDOUT << "  " << "Bad example:" << '\n'
       puts indent(g.bad_example, "    ")
       puts
     end
@@ -191,8 +179,7 @@ module Awesome::CLI
 
   def self.guards_reference : Int32
     all = Awesome::Guard.all
-    header = Awesome::I18n.t("cli.guards.registered",
-      version: Awesome::VERSION, count: all.size)
+    header = (all.size == 1 ? "awesome #{Awesome::VERSION} — #{all.size} guard registered" : "awesome #{Awesome::VERSION} — #{all.size} guards registered")
     STDOUT << header << '\n' << '\n'
     Awesome::Guard::LEVELS.each do |level|
       level_guards = all.select(&.level.==(level))
@@ -223,32 +210,17 @@ module Awesome::CLI
       puts if issue.excerpt
     end
     count = report.issues.size
-    summary = Awesome::I18n.t("report.summary",
-      inspected: Awesome::I18n.t("report.inspected", count: report.inspected),
-      issues: Awesome::I18n.t("report.issues", count: count))
+    summary = "#{(report.inspected == 1 ? "#{report.inspected} inspected" : "#{report.inspected} inspected")}, #{(count == 1 ? "#{count} issue" : "#{count} issues")}"
     STDOUT << summary << ".\n"
     if report.awesome?
-      puts Awesome::I18n.t("report.awesome").colorize.light_green.bold
+      puts "Your code is awesome.".colorize.light_green.bold
     else
-      puts Awesome::I18n.t("report.awful",
-        issues: Awesome::I18n.t("report.issues", count: report.issues.size)).colorize.light_red.bold
+      puts "Your code is awful: #{(report.issues.size == 1 ? "#{report.issues.size} issue" : "#{report.issues.size} issues")}.".colorize.light_red.bold
     end
   end
 
   private def self.split_list(value : String) : Array(String)
     value.split(',').map(&.strip).reject(&.empty?)
-  end
-
-  # `--lang VALUE` / `--lang=VALUE` before any parsing, see run().
-  private def self.pre_scan_lang(argv : Array(String)) : String?
-    argv.each_with_index do |arg, i|
-      if arg == "--lang"
-        return argv[i + 1]?
-      elsif arg.starts_with?("--lang=")
-        return arg.split('=', 2)[1]?
-      end
-    end
-    nil
   end
 
   # Severity → report color: bugs light red, warnings light yellow

@@ -1,7 +1,7 @@
 require "./spec_helper"
 
 # Live smoke test: examples/awful/ carries the bad snippets of every
-# guard, one file per guard (AGENTS.md: a file may hold several
+# guard, one file per guard (a file may hold several
 # examples of its guard). The real runner must fire every guard at
 # least once, and each file must fire only its own guard — no
 # cross-firing — with one exception: JunkFile fires on any awful file

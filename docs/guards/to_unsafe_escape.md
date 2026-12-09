@@ -61,6 +61,10 @@ class Decoder
     @raw = @blob.to_unsafe  # pointer...
     @keep = @blob           # ...and its owner, alive as long as @raw
   end
+
+  def draw
+    LibFoo.draw(@raw, @blob.size) # passed straight into the call
+  end
 end
 ```
 
@@ -69,11 +73,19 @@ Bad:
 ```crystal
 class Decoder
   def initialize(@blob : Slice(UInt8))
-    @raw = @blob.to_unsafe # ivar keeps the pointer, not the slice
-  end
+    @raw = @blob.to_unsafe # ivar keeps the pointer, not the slice —
+  end                      # one GC cycle later @raw dangles
 
   def raw_ptr
     return @blob.to_unsafe # the caller outlives @blob's next GC
   end
 end
+```
+
+## Config
+
+```yaml
+guards:
+  ToUnsafeEscape:
+    enabled: true
 ```

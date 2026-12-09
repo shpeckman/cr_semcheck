@@ -32,6 +32,8 @@ end
 ## What is skipped
 
 - Calls outside a loop — one shift is not a hot spot.
+- Receivers assigned a Deque in the same file (`Deque{…}`,
+  `Deque.new`, `Deque(T).new`) — their shift is O(1).
 - Advisory by nature: any receiver works for `shift`, not just Array
   (`Hash#shift` is O(1)), so if the receiver is not an Array, ignore
   the finding.

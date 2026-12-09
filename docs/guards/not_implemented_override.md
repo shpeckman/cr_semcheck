@@ -28,13 +28,13 @@ Good:
 ```crystal
 class Shape
   def area
-    compute_area # concrete — a promise to every caller
+    compute_area # works for every shape that inherits it
   end
 end
 
 class Circle < Shape
   def area # specializes — the promise holds
-    Math::PI * @radius * @radius
+    Math::PI * @radius ** 2
   end
 end
 ```
@@ -42,8 +42,14 @@ end
 Bad:
 
 ```crystal
+class Shape
+  def area # concrete — a promise to every caller
+    compute_area
+  end
+end
+
 class Line < Shape
-  def area # Shape#area is concrete — this only revokes it
+  def area # revokes the promise at runtime
     raise NotImplementedError.new("lines have no area")
   end
 end

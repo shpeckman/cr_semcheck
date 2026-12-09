@@ -35,6 +35,11 @@ io << "user=#{user.name} id=#{user.id}"
 - `puts`/`print` (and `io.puts`/`io.print`) have IO semantics by
   definition, so they always fire.
 
+## Level
+
+Psycho: the chained `<<` saves one String allocation per call, but
+reads worse than the interpolation.
+
 ## Config
 
 ```yaml

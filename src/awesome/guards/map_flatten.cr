@@ -43,7 +43,7 @@ class Awesome::Guards::MapFlatten < Awesome::Guard
         @issues << Awesome::Issue.new(
           @source.path,
           "MapFlatten",
-          Awesome::I18n.t("guards.MapFlatten.main"),
+          "map { … }.flatten allocates an intermediate Array; flat_map builds the result in one pass",
           node.location,
           @source.excerpt_at(node.location.try(&.line_number) || 0)
         )

@@ -20,11 +20,11 @@ end
 Good:
 
 ```crystal
-class AuditedSave
-  def initialize(@repo : Repo) # composition: have, don't be
+class AuditedSave           # specialization: behaviour differs
+  def initialize(@repo : Repo)
   end
 
-  def save(item)              # its own behaviour, delegating
+  def save(item)            # overrides Repo#save — its own take
     log(item)
     @repo.save(item)
   end

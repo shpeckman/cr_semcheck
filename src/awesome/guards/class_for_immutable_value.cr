@@ -84,10 +84,7 @@ class Awesome::Guards::ClassForImmutableValue < Awesome::Guard
       issues << Awesome::Issue.new(
         entry.path,
         "ClassForImmutableValue",
-        Awesome::I18n.t("guards.ClassForImmutableValue.main",
-          name: entry.qualified_name,
-          fields: fields.map { |(n, t)| "#{n} : #{t}" }.join(", "),
-          bytes: bytes),
+        "class #{entry.qualified_name} is an immutable value (#{fields.map { |(n, t)| "#{n} : #{t}" }.join(", ")}, #{bytes} bytes): as a struct it lives inline instead of behind a heap allocation and a pointer. Mind the semantics: struct `==`/`hash` compare fields instead of identity, assignment copies, and `#{entry.qualified_name}?` becomes a union",
         entry.location,
         by_path[entry.path]?.try(&.excerpt_at(entry.line))
       )

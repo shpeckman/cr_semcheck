@@ -51,6 +51,17 @@ class Awesome::Guards::ArrayShiftInLoop < Awesome::Guard
     end
 
     @loop_depth = 0
+    # Variables assigned a Deque (`Deque{…}`, `Deque.new`,
+    # `Deque(T).new`) — their shift is O(1), so they are not reported.
+    @deques = Set(String).new
+
+    def visit(node : Crystal::Assign)
+      target = node.target
+      if (target.is_a?(Crystal::Var) || target.is_a?(Crystal::InstanceVar)) && deque?(node.value)
+        @deques << target.to_s
+      end
+      true
+    end
 
     def visit(node : Crystal::While | Crystal::Until)
       @loop_depth += 1
@@ -63,7 +74,8 @@ class Awesome::Guards::ArrayShiftInLoop < Awesome::Guard
 
     def visit(node : Crystal::Call)
       @loop_depth += 1 if loop_call?(node)
-      if @loop_depth > 0 && node.obj && {"shift", "shift?", "unshift"}.includes?(node.name)
+      if @loop_depth > 0 && (obj = node.obj) && {"shift", "shift?", "unshift"}.includes?(node.name) &&
+         !@deques.includes?(obj.to_s)
         add_issue(node)
       end
       true
@@ -79,6 +91,15 @@ class Awesome::Guards::ArrayShiftInLoop < Awesome::Guard
       true
     end
 
+    private def deque?(node : Crystal::ASTNode) : Bool
+      type = case node
+             when Crystal::ArrayLiteral then node.name
+             when Crystal::Call         then node.name == "new" ? node.obj : nil
+             end
+      type = type.name if type.is_a?(Crystal::Generic)
+      type.is_a?(Crystal::Path) && type.names.last == "Deque"
+    end
+
     private def loop_call?(node : Crystal::Call) : Bool
       !node.block.nil? && ITERATORS.includes?(node.name)
     end
@@ -87,7 +108,7 @@ class Awesome::Guards::ArrayShiftInLoop < Awesome::Guard
       @issues << Awesome::Issue.new(
         @source.path,
         "ArrayShiftInLoop",
-        Awesome::I18n.t("guards.ArrayShiftInLoop.main", name: node.name),
+        "##{node.name} inside a loop is O(n) per call on an Array (O(n²) for the loop); use a Deque for queue access",
         node.location,
         @source.excerpt_at(node.location.try(&.line_number) || 0)
       )

@@ -79,10 +79,7 @@ class Awesome::Guards::SelectCompareZero < Awesome::Guard
       @issues << Awesome::Issue.new(
         @source.path,
         "SelectCompareZero",
-        Awesome::I18n.t("guards.SelectCompareZero.main",
-          name: node.name,
-          arg: node.args.first? ? " " + node.args.first.to_s : "",
-          replacement: replacement),
+        "select { … }.#{node.name}#{node.args.first? ? " " + node.args.first.to_s : ""} builds the filtered Array just to compare with zero; #{replacement} answers without it",
         node.location,
         @source.excerpt_at(node.location.try(&.line_number) || 0)
       )

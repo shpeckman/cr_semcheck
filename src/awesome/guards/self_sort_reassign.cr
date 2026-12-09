@@ -29,6 +29,7 @@ class Awesome::Guards::SelfSortReassign < Awesome::Guard
   CODE
 
   BAD_EXAMPLE = <<-CODE
+    items = load_items
     items = items.sort    # allocates a sorted copy,
                           # then drops the original
   CODE
@@ -58,8 +59,7 @@ class Awesome::Guards::SelfSortReassign < Awesome::Guard
         @issues << Awesome::Issue.new(
           @source.path,
           "SelfSortReassign",
-          Awesome::I18n.t("guards.SelfSortReassign.main",
-            target: node.target, name: call.name),
+          "Reassigning '#{node.target}' to its own ##{call.name} result pays for a copy nobody needs; use ##{call.name}! in place — safe as long as nothing else references '#{node.target}'",
           node.location,
           @source.excerpt_at(node.location.try(&.line_number) || 0)
         )

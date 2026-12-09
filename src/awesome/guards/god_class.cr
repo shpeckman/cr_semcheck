@@ -25,7 +25,7 @@ class Awesome::Guards::GodClass < Awesome::Guard
 
   GOOD_EXAMPLE = <<-CODE
     class Cart
-      getter items = [] of Item   # 3 methods, 2 ivars — one job
+      getter items = [] of Item   # 3 methods, 1 ivar — one job
 
       def add(item : Item)
         items << item
@@ -67,11 +67,7 @@ class Awesome::Guards::GodClass < Awesome::Guard
       Awesome::Issue.new(
         fact.source.path,
         "GodClass",
-        Awesome::I18n.t("guards.GodClass.main",
-          display: fact.display,
-          methods: Awesome::I18n.t("guards.GodClass.methods", count: fact.methods),
-          ivars: Awesome::I18n.t("guards.GodClass.ivars", count: fact.ivars.size),
-          methods_threshold: max_methods, ivars_threshold: max_ivars),
+        "#{fact.display}: #{(fact.methods == 1 ? "#{fact.methods} method" : "#{fact.methods} methods")} and #{(fact.ivars.size == 1 ? "#{fact.ivars.size} ivar" : "#{fact.ivars.size} ivars")} — too much for one class (thresholds: #{max_methods} methods / #{max_ivars} ivars); split the responsibilities",
         fact.location,
         fact.source.excerpt_at(fact.line)
       )

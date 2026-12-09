@@ -76,3 +76,11 @@ def fetch(id)
   point.value # no null check in between — segfault when NULL
 end
 ```
+
+## Config
+
+```yaml
+guards:
+  UncheckedLibPointer:
+    enabled: true
+```

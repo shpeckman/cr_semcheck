@@ -105,7 +105,7 @@ abstract class Awesome::Guard
   end
 
   # Per-file check. The base implementation reports nothing; guards that
-  # inspect single files override it (all existing guards do).
+  # inspect single files override it.
   def test(source : Awesome::Source, config : Awesome::GuardConfig) : Array(Awesome::Issue)
     [] of Awesome::Issue
   end

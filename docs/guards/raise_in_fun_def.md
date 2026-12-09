@@ -47,7 +47,7 @@ Good:
 
 ```crystal
 fun vib_push(h : Int64) : Int64
-  State.push(h)
+  state.push(h)
   0
 rescue
   -1 # error signalled via the return value
@@ -60,4 +60,12 @@ Bad:
 fun vib_push(h : Int64) : Int64
   raise "bad handle" # unwinds into the C host — undefined behaviour
 end
+```
+
+## Config
+
+```yaml
+guards:
+  RaiseInFunDef:
+    enabled: true
 ```

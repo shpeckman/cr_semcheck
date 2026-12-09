@@ -70,8 +70,7 @@ class Awesome::Guards::UtilityClass < Awesome::Guard
       Awesome::Issue.new(
         fact.source.path,
         "UtilityClass",
-        Awesome::I18n.t("guards.UtilityClass.main",
-          display: fact.display, count: fact.class_methods),
+        (fact.class_methods == 1 ? "#{fact.display}: all #{fact.class_methods} method are class methods and nothing is instantiated — a namespace, not a type; make it a module (call sites like #{fact.display}.method stay valid)" : "#{fact.display}: all #{fact.class_methods} methods are class methods and nothing is instantiated — a namespace, not a type; make it a module (call sites like #{fact.display}.method stay valid)"),
         fact.location,
         fact.source.excerpt_at(fact.line)
       )

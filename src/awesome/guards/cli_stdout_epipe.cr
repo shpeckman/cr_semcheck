@@ -114,7 +114,7 @@ class Awesome::Guards::CliStdoutEpipe < Awesome::Guard
     [Awesome::Issue.new(
       source.path,
       "CliStdoutEpipe",
-      Awesome::I18n.t("guards.CliStdoutEpipe.main", what: what),
+      "#{what} — piping into head/less kills the process with `IO::Error: Broken pipe` mid-output; rescue `IO::Error` at the entry point and exit 0 when the os_error is EPIPE",
       location,
       source.excerpt_at(location.try(&.line_number) || 0)
     )]

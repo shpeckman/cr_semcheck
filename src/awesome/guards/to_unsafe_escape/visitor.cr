@@ -17,7 +17,7 @@ class Awesome::Guards::ToUnsafeEscape::Visitor < Crystal::Visitor
                                     Crystal::Path) &&
        (value = node.value) && (call = to_unsafe_call(value)) && !kept?(call)
       report(value,
-        Awesome::I18n.t("guards.ToUnsafeEscape.main", target: target))
+        "`#{target} = ... .to_unsafe` keeps the raw pointer but not the object it points into: the GC does not scan C memory, so the backing object is collectable and the pointer dangles. Keep the owner alive next to the pointer, or copy the bytes into C-owned memory")
     end
     true
   end
@@ -25,7 +25,7 @@ class Awesome::Guards::ToUnsafeEscape::Visitor < Crystal::Visitor
   def visit(node : Crystal::Return)
     if (exp = node.exp) && (call = to_unsafe_call(exp)) && !kept?(call)
       report(exp,
-        Awesome::I18n.t("guards.ToUnsafeEscape.return"))
+        "`return ... .to_unsafe` hands out a raw pointer into the GC heap: once the owner is unreachable, the collector can free the bytes and the caller's pointer dangles. Return the String/Slice itself, or copy the bytes into C-owned memory")
     end
     true
   end

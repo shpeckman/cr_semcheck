@@ -125,14 +125,16 @@ class Awesome::Guards::JunkFile < Awesome::Guard
         case container
         when .module?
           next unless container.modules > 1
-          add_issue(container.location, "guards.JunkFile.nested_modules",
-            name: container.display, count: container.modules,
-            names: container.module_names.join(", "))
+          add_issue(container.location,
+            "module #{container.display} nests #{container.modules} modules " \
+            "(#{container.module_names.join(", ")}) — at most one nested module per module; " \
+            "spread them into their own folders and files")
         when .class?
           next unless container.classes > 1
-          add_issue(container.location, "guards.JunkFile.nested_classes",
-            name: container.display, count: container.classes,
-            names: container.class_names.join(", "))
+          add_issue(container.location,
+            "class #{container.display} nests #{container.classes} classes " \
+            "(#{container.class_names.join(", ")}) — at most one nested class per class; " \
+            "spread them into their own folders and files")
         end
       end
 
@@ -140,8 +142,9 @@ class Awesome::Guards::JunkFile < Awesome::Guard
 
       # where the junk starts: the first class beyond the one allowed
       names = @roots.map { |root| root[1] }.uniq.join(", ")
-      add_issue(@roots[1][2], "guards.JunkFile.classes",
-        count: @roots.size, names: names)
+      add_issue(@roots[1][2],
+        "#{@roots.size} classes in one file (#{names}) — a junk file: " \
+        "one class per file, move the rest into their own files")
     end
 
     private def enter(container : Container) : Nil
@@ -153,12 +156,12 @@ class Awesome::Guards::JunkFile < Awesome::Guard
       node.name.to_s.split("::").last
     end
 
-    private def add_issue(location : Crystal::Location?, key : String, **args) : Nil
+    private def add_issue(location : Crystal::Location?, message : String) : Nil
       line = location.try(&.line_number) || 0
       @issues << Awesome::Issue.new(
         @source.path,
         "JunkFile",
-        Awesome::I18n.t(key, **args),
+        message,
         location,
         @source.excerpt_at(line)
       )

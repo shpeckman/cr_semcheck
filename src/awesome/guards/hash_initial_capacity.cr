@@ -87,9 +87,7 @@ class Awesome::Guards::HashInitialCapacity < Awesome::Guard
       @issues << Awesome::Issue.new(
         @source.path,
         "HashInitialCapacity",
-        Awesome::I18n.t("guards.HashInitialCapacity.main",
-          target: target.to_s, loop: "#{loop.obj}.#{loop.name}",
-          key_type: types[0], value_type: types[1], capacity: capacity),
+        "`#{target.to_s}` starts empty and `#{"#{loop.obj}.#{loop.name}"}` fills it with one entry per iteration — it grows by doubling and rehashing; `Hash(#{types[0]}, #{types[1]}).new(initial_capacity: #{capacity})` allocates once",
         creation.location,
         @source.excerpt_at(creation.location.try(&.line_number) || 0)
       )

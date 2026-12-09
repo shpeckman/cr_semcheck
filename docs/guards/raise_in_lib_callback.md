@@ -66,3 +66,11 @@ LibWatch.each(->(row : Int32) {
   raise "row is corrupt" # unwinds through LibWatch's C frames — UB
 })
 ```
+
+## Config
+
+```yaml
+guards:
+  RaiseInLibCallback:
+    enabled: true
+```

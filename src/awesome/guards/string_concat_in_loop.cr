@@ -26,7 +26,7 @@ class Awesome::Guards::StringConcatInLoop < Awesome::Guard
   GOOD_EXAMPLE = <<-CODE
     io = IO::Memory.new
     while line = reader.gets
-      io << line          # appends in place, no realloc
+      io << line << '\\n' # appends in place, no realloc
     end
     text = io.to_s        # one String for the whole loop
   CODE
@@ -34,7 +34,7 @@ class Awesome::Guards::StringConcatInLoop < Awesome::Guard
   BAD_EXAMPLE = <<-CODE
     text = ""
     while line = reader.gets
-      text += line        # fresh String allocation every iteration
+      text += "\#{line}\\n" # fresh String allocation every iteration
     end
   CODE
 
@@ -90,7 +90,7 @@ class Awesome::Guards::StringConcatInLoop < Awesome::Guard
       @issues << Awesome::Issue.new(
         @source.path,
         "StringConcatInLoop",
-        Awesome::I18n.t("guards.StringConcatInLoop.main"),
+        "String concatenation inside a loop reallocates on every iteration; append into an IO::Memory (or String::Builder) and build the String once",
         node.location,
         @source.excerpt_at(node.location.try(&.line_number) || 0)
       )

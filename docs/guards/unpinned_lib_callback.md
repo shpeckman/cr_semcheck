@@ -61,14 +61,37 @@ GC-managed like the proc; keep it in a constant or class variable too.
 Good:
 
 ```crystal
+lib LibUi
+  fun on_click(cb : Int32 -> Void) : Void
+end
+
+# A constant holds the closure alive for the whole program —
+# exactly as long as LibUi keeps the callback.
 ON_CLICK = ->(button : Int32) { Counter.add(button) }
+
 LibUi.on_click(ON_CLICK)
 ```
 
 Bad:
 
 ```crystal
+lib LibUi
+  fun on_click(cb : Int32 -> Void) : Void
+end
+
 LibUi.on_click(->(button : Int32) { # inline literal: unreferenced
   Counter.add(button)              # once the GC runs — crash
 })
+```
+
+## Config
+
+```yaml
+guards:
+  UnpinnedLibCallback:
+    enabled: true
+    # extra fun names that store their argument:
+    storage_funs: []
+    # storing-looking names that actually don't store:
+    ignore_funs: []
 ```

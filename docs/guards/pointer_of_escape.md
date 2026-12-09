@@ -51,6 +51,22 @@ LibStats.register_counter(@count)
 Bad:
 
 ```crystal
-LibStats.register_counter(pointerof(@count)) # C keeps the address
-                                             # of a GC-managed ivar
+lib LibStats
+  fun register_counter(addr : Int32*) : Void
+end
+
+# C keeps the address of a GC-managed ivar
+LibStats.register_counter(pointerof(@count))
+```
+
+## Config
+
+```yaml
+guards:
+  PointerOfEscape:
+    enabled: true
+    # extra fun names that store their argument:
+    storage_funs: []
+    # storing-looking names that actually don't store:
+    ignore_funs: []
 ```

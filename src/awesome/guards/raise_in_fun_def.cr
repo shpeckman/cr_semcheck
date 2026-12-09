@@ -98,7 +98,7 @@ class Awesome::Guards::RaiseInFunDef < Awesome::Guard
         @issues << Awesome::Issue.new(
           @source.path,
           "RaiseInFunDef",
-          Awesome::I18n.t("guards.RaiseInFunDef.main", name: node.name),
+          "`#{node.name}` inside a `fun` def: an exception escaping an ABI entry point unwinds through the C caller's frames — undefined behaviour, in practice an abort far from the bug. Catch inside the fun and return an error code",
           node.location,
           @source.excerpt_at(node.location.try(&.line_number) || 0)
         )

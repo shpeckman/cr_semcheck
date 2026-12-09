@@ -11,8 +11,7 @@ class Awesome::Guards::UncheckedLibPointer::ChainScanner < Crystal::Visitor
       @issues << Awesome::Issue.new(
         @source.path,
         "UncheckedLibPointer",
-        Awesome::I18n.t("guards.UncheckedLibPointer.main",
-          call: obj, lib: receiver, fun: obj.name),
+        "`#{obj}.value` dereferences the pointer returned by `#{receiver}.#{obj.name}` on the spot: a C fun returning `T*` can return NULL — capture it and check first (`if ptr = #{receiver}.#{obj.name}(...)`)",
         node.location,
         @source.excerpt_at(node.location.try(&.line_number) || 0)
       )

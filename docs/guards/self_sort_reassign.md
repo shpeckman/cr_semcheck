@@ -22,6 +22,7 @@ items.sort! { |a, b| a.qty <=> b.qty }
 Bad:
 
 ```crystal
+items = load_items
 items = items.sort    # allocates a sorted copy,
                       # then drops the original
 ```
@@ -32,6 +33,11 @@ items = items.sort    # allocates a sorted copy,
   so it is only safe when nothing else holds a reference to it —
   the message says so.
 - Comparator blocks are fine — `sort! { … }` exists too.
+
+## Level
+
+Psycho: `sort!` saves one Array copy, but mutates the receiver —
+only worth it on hot paths.
 
 ## Config
 

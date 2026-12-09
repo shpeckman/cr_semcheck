@@ -106,7 +106,7 @@ class Awesome::Guards::SelfSizeIndex::Visitor < Crystal::Visitor
     Awesome::Issue.new(
       @source.path,
       "SelfSizeIndex",
-      Awesome::I18n.t("guards.SelfSizeIndex.main", what: what, origin: origin),
+      "indexing by the collection's own size: `#{what}`#{origin} is one past the end — the last valid index is `size - 1`",
       node.location,
       @source.excerpt_at(node.location.try(&.line_number) || 0)
     )

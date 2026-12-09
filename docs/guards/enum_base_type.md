@@ -19,22 +19,20 @@ it: `UInt8` up to 255, `UInt16` up to 65535.
 Good:
 
 ```crystal
-enum Direction : UInt8   # 1 byte
-  North
-  East
-  South
-  West
+enum Color : UInt8   # 1 byte per value
+  Red
+  Green
+  Blue
 end
 ```
 
 Bad:
 
 ```crystal
-enum Direction           # 4 bytes, values 0..3
-  North
-  East
-  South
-  West
+enum Color           # Int32: 4 bytes per value
+  Red
+  Green
+  Blue
 end
 ```
 
