@@ -57,6 +57,10 @@ Sync.new.run(false) # spelled out at every call site
   pass both literals legitimately).
 - Parameters without a `Bool` restriction — untyped flags aren't
   provably flags.
+- Parameters the body only passes along as data (stored in a field,
+  forwarded to another call) and never branches on — no `if`/`unless`/
+  `while`/`until`/`case` condition, ternary or `&&`/`||`/`!` operand
+  reads them. An empty body still counts as a flag.
 
 ## Config
 

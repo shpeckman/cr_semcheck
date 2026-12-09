@@ -47,7 +47,7 @@ module Awesome::Allocations
   # Line statuses, ordered worst-last: merging two statuses (a line
   # with several marks, a def with several body lines) takes the worse
   # one — Red > Gray > Green.
-  enum Status
+  enum Status : UInt8
     Green = 0
     Gray  = 1
     Red   = 2
@@ -61,7 +61,7 @@ module Awesome::Allocations
 
   # The report for one source file: its code lines and the status of
   # each (parallel arrays; `lines.size == statuses.size`).
-  class FileReport
+  struct FileReport
     getter path : String
     getter lines : Array(String)
     getter statuses : Array(Status)

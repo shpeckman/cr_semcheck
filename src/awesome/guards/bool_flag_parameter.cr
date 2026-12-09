@@ -20,6 +20,10 @@
 # as are operator names (`==`, `[]`, ...), and so is a parameter named
 # `default` — it carries a value, not a branch (config readers pass
 # both literals legitimately).
+#
+# A parameter the body reads but never branches on (no condition,
+# ternary or `&&`/`||`/`!` operand) is data passed along — stored in
+# a field or forwarded — not a flag, and is skipped too.
 class Awesome::Guards::BoolFlagParameter < Awesome::Guard
   KIND              = "code"
   SHORT_DESCRIPTION = <<-TEXT
@@ -28,7 +32,8 @@ class Awesome::Guards::BoolFlagParameter < Awesome::Guard
     flag; two methods (sync / sync!) say it without the branch. Fires
     only on observed evidence: both literals must appear at call
     sites in the project. Same-named methods, initialize defs and
-    operators are skipped (a literal can't be attributed to them).
+    operators are skipped (a literal can't be attributed to them), as
+    are params the body only passes along as data, never branching.
   TEXT
 
   GOOD_EXAMPLE = <<-CODE

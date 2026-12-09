@@ -12,6 +12,8 @@ class Awesome::Guards::BoolFlagParameter::Visitor < Crystal::Visitor
 
     node.args.each_with_index do |arg, index|
       next unless bool_restricted?(arg)
+      # Read but never branched on: a value passed along, not a flag.
+      next if FlagUses.new(arg.name).data_only?(node.body)
       @evidence.add_bool_param(BoolParam.new(@path, node.name, arg.name, index, node.location))
     end
     true

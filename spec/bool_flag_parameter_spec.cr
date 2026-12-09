@@ -110,6 +110,37 @@ describe Awesome::Guards::BoolFlagParameter do
     issues.should be_empty
   end
 
+  it "skips a Bool param the body only passes along as data" do
+    issues = guard_project_issues(Awesome::Guards::BoolFlagParameter, [<<-CODE]
+      class Index
+        def record(name : String, resolvable : Bool) # stored, never branched on
+          @defs << Info.new(name, resolvable)
+        end
+      end
+
+      Index.new.record("a", true)
+      Index.new.record("b", false)
+      CODE
+    )
+    issues.should be_empty
+  end
+
+  it "still flags a param the body branches on, even beside data reads" do
+    issues = guard_project_issues(Awesome::Guards::BoolFlagParameter, [<<-CODE]
+      class Sync
+        def run(force : Bool)
+          log(force)
+          rebuild if force && dirty?
+        end
+      end
+
+      Sync.new.run(true)
+      Sync.new.run(false)
+      CODE
+    )
+    issues.size.should eq(1)
+  end
+
   it "honours the allowed list of param names" do
     code = "class Sync\n  def run(force : Bool)\n  end\nend\n\nSync.new.run(true)\nSync.new.run(false)\n"
     guard_project_issues(Awesome::Guards::BoolFlagParameter, [code]).size.should eq(1)

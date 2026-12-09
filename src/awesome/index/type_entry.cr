@@ -25,6 +25,9 @@ class Awesome::Index::TypeEntry
   # type this is the first declaration (reopenings can't change how a
   # type was declared).
   getter decl : Crystal::ClassDef | Crystal::ModuleDef
+  # Whether the type is declared more than once (reopened in the same
+  # or another file) — `decl` then shows only part of its body.
+  getter? reopened = false
 
   def initialize(@qualified_name : String, @superclass : String?,
                  @decl : Crystal::ClassDef | Crystal::ModuleDef,
@@ -70,6 +73,7 @@ class Awesome::Index::TypeEntry
   # origin, superclass and decl — a reopening can't change those
   # (the compiler rejects a superclass mismatch).
   def merge_reopening!(other : TypeEntry) : Nil
+    @reopened = true
     other.def_names.each do |name|
       @def_names << name unless @def_names.includes?(name)
     end

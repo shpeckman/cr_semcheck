@@ -209,6 +209,8 @@ spec enforces the parity.
 | LogEagerInterp | memory | senior | `log.info "x=#{x}"` interpolates even when muted; the block form is lazy | [docs/guards/log_eager_interp.md](docs/guards/log_eager_interp.md) |
 | ToSWithoutIo | memory | senior | `def to_s` without arguments — `io <<`, interpolation and `puts` all call `to_s(io : IO)` instead | [docs/guards/to_s_without_io.md](docs/guards/to_s_without_io.md) |
 | NilableStructField | memory | senior | Nilable fields in structs are tagged unions — `Int64?` is 16 bytes plus a branch, not 8 | [docs/guards/nilable_struct_field.md](docs/guards/nilable_struct_field.md) |
+| EnumBaseType | memory | psycho | Enums stored as a 4-byte Int32 whose values all fit in `UInt8`/`UInt16` | [docs/guards/enum_base_type.md](docs/guards/enum_base_type.md) |
+| ClassForImmutableValue | memory | psycho | Small classes that never change after `initialize` — a struct stores them inline (advisory) | [docs/guards/class_for_immutable_value.md](docs/guards/class_for_immutable_value.md) |
 | AggregateAfterTransform | speed | senior | `xs.map { … }.sum`/`.size`/`.empty?` — the intermediate Array is pure garbage | [docs/guards/aggregate_after_transform.md](docs/guards/aggregate_after_transform.md) |
 | ArrayConcatInLoop | speed | senior | `arr += [x]` inside loops copies the whole Array every iteration; `arr << x` appends in place | [docs/guards/array_concat_in_loop.md](docs/guards/array_concat_in_loop.md) |
 | ArrayShiftInLoop | speed | senior | Array#shift/#unshift inside loops are O(n) per call — Deque is O(1) at both ends | [docs/guards/array_shift_in_loop.md](docs/guards/array_shift_in_loop.md) |
@@ -217,6 +219,7 @@ spec enforces the parity.
 | SelectCompareZero | speed | senior | `xs.select { … }.size == 0` — `none?`/`any?` answer without the filtered Array | [docs/guards/select_compare_zero.md](docs/guards/select_compare_zero.md) |
 | SelectFirst | speed | senior | `xs.select { … }.first` — `find` stops at the first match, allocates nothing | [docs/guards/select_first.md](docs/guards/select_first.md) |
 | SelfSortReassign | speed | psycho | `xs = xs.sort` — the bang version does the same job in place (advisory) | [docs/guards/self_sort_reassign.md](docs/guards/self_sort_reassign.md) |
+| HashInitialCapacity | speed | psycho | An empty Hash filled by the next loop with a known count — `initial_capacity:` allocates once | [docs/guards/hash_initial_capacity.md](docs/guards/hash_initial_capacity.md) |
 | SingleCharStringArg | speed | senior | Single-character String literals where a Char overload exists (`split(",")` → `split(',')`) | [docs/guards/single_char_string_arg.md](docs/guards/single_char_string_arg.md) |
 | StringConcatInLoop | speed | senior | `s += "…"` inside loops — append into IO::Memory, materialize once after the loop | [docs/guards/string_concat_in_loop.md](docs/guards/string_concat_in_loop.md) |
 | TimesIndex | speed | senior | `xs.size.times { |i| xs[i] }` — `each` yields the element, no bounds check | [docs/guards/times_index.md](docs/guards/times_index.md) |

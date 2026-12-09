@@ -1,5 +1,5 @@
 # Result of a run: all issues plus how many files were inspected.
-class Awesome::Report
+struct Awesome::Report
   getter inspected : Int32
   getter issues : Array(Awesome::Issue)
 

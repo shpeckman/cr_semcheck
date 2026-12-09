@@ -147,7 +147,8 @@ module Awesome::CLI
                  in Awesome::Allocations::Status::Gray  then "? "
                  in Awesome::Allocations::Status::Green then "  "
                  end
-          puts "#{mark}#{text}"
+          print mark
+          puts text
         end
       end
       puts

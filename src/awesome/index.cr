@@ -23,7 +23,7 @@
 #
 # The entry type and the collecting visitor live beside this file, one
 # class per file: index/type_entry.cr, index/visitor.cr.
-class Awesome::Index
+struct Awesome::Index
   getter entries : Array(TypeEntry)
 
   @by_name : Hash(String, TypeEntry)

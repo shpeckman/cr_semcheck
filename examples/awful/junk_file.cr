@@ -5,7 +5,9 @@
 # One class with a single nested class would stay quiet.
 
 class User
-  def initialize(@name : String)
+  property name : String
+
+  def initialize(@name)
   end
 end
 

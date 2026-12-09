@@ -89,12 +89,12 @@ loop-context visitor now exists as `Awesome::LoopVisitor`
 
 | # | Guard | Bad → Good | Risk |
 |---|---|---|---|
-| 31 | **EnumBaseType** | `enum` whose values are all Int literals ≤ 255, no `@[Extern]` → `base_type UInt8` (default is Int32; 4 bytes → 1) | `[0fp]` (fires only on literal values) |
+| 31 | **EnumBaseType** ✅ | `enum` whose values are all Int literals ≤ 255, no `@[Extern]` → `base_type UInt8` (default is Int32; 4 bytes → 1) | `[0fp]` (fires only on literal values) |
 | 32 | **UnionStructField** | generalization of `NilableStructField`: any multi-member union field in a struct costs `{Int32 tag, max payload}` + a branch — `Int32 \| String` is 16 bytes | `[0fp]` on builtin members |
 | 33 | **BigStructByValue** | struct with provable layout and `sizeof > threshold` (config, default 32) passed/returned by value everywhere → memcpy per call; suggest a class or pointer passing | `[adv]` (size is `[0fp]`, verdict isn't) |
 | 34 | **NestedStructLayout** | cross-file nested struct layouts so StructurePacking can prove custom-typed fields (ROADMAP) | `[0fp]` |
-| 35 | **ClassForImmutableValue** | small immutable class with only `getter`s → `struct` — no heap allocation per instance | `[adv]` (explicitly out of scope in PLAN.md; advisory level) |
-| 36 | **HashInitialCapacity** | `Hash(K,V).new` filled with a known count in a loop → `Hash(K,V).new(initial_capacity: n)` | `[adv]` |
+| 35 | **ClassForImmutableValue** ✅ | small immutable class with only `getter`s → `struct` — no heap allocation per instance | `[adv]` (explicitly out of scope in PLAN.md; advisory level) |
+| 36 | **HashInitialCapacity** ✅ | `Hash(K,V).new` filled with a known count in a loop → `Hash(K,V).new(initial_capacity: n)` | `[adv]` |
 
 ## F. Files & IO
 

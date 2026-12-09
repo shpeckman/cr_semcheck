@@ -19,7 +19,7 @@
 # their line; each call site gets the worst state of its targets
 # (Gray when unresolved); each def line gets its def's state. Marks
 # merge by "worse wins", so a line with several marks keeps the worst.
-class Awesome::Allocations::Analyzer
+module Awesome::Allocations::Analyzer
   def self.statuses(files : Array(Collector), per_file : Bool) : Array(Collector)
     files.each do |file|
       fill = file.parsable? ? Status::Green : Status::Gray

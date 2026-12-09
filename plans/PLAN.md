@@ -85,6 +85,10 @@ negative, which is fine; false positives are not.
 `StructInsteadOfClass`, `EnumBaseType`, `HashInitialCapacity` — semantics
 can't be proven from syntax alone; revisit later, maybe as advisory level.
 
+Status: done — all three shipped at psycho level: `EnumBaseType`,
+`HashInitialCapacity`, and `StructInsteadOfClass` as
+`ClassForImmutableValue` (advisory, per-project).
+
 ## Wiring & verification (after each phase)
 1. `crystal spec` — new specs green, existing ones untouched.
 2. Spec helper: generalize `pack_issues` in `spec/spec_helper.cr` into
